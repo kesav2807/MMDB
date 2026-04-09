@@ -158,3 +158,50 @@ exports.getRegistrationStats = async (req, res) => {
         res.status(500).json({ success: false, message: error.message });
     }
 };
+
+// @desc    Get all connections (interests)
+// @route   GET /api/admin/connections
+exports.getConnections = async (req, res) => {
+    try {
+        const interests = await Interest.find({})
+            .populate('sender', 'basicInfo status profileId personalDetails contactInfo profilePhotos')
+            .populate('receiver', 'basicInfo status profileId personalDetails contactInfo profilePhotos')
+            .sort({ createdAt: -1 });
+        res.json({ success: true, data: interests });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// @desc    Approve a connection
+// @route   PUT /api/admin/connections/:id/approve
+exports.approveConnection = async (req, res) => {
+    try {
+        const interest = await Interest.findById(req.params.id);
+        if (!interest) return res.status(404).json({ success: false, message: 'Interest not found' });
+        
+        interest.isAdminApproved = true;
+        await interest.save();
+        
+        res.json({ success: true, data: interest });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// @desc    Reject a connection
+// @route   PUT /api/admin/connections/:id/reject
+exports.rejectConnection = async (req, res) => {
+    try {
+        const interest = await Interest.findById(req.params.id);
+        if (!interest) return res.status(404).json({ success: false, message: 'Interest not found' });
+        
+        interest.status = 'declined';
+        interest.isAdminApproved = false;
+        await interest.save();
+        
+        res.json({ success: true, data: interest });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};

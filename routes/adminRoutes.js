@@ -1,5 +1,15 @@
 const express = require('express');
-const { adminLogin, getAllUsers, verifyUser, getStats, updateUserStatus, getRegistrationStats } = require('../controllers/adminController');
+const { 
+    adminLogin, 
+    getAllUsers, 
+    verifyUser, 
+    getStats, 
+    updateUserStatus, 
+    getRegistrationStats,
+    getConnections,
+    approveConnection,
+    rejectConnection
+} = require('../controllers/adminController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -7,7 +17,7 @@ const router = express.Router();
 // Public login
 router.post('/login', adminLogin);
 
-router.get('/registration-stats', (require('../controllers/adminController')).getRegistrationStats);
+router.get('/registration-stats', getRegistrationStats);
 
 // Protected admin-only routes
 router.use(protect);
@@ -17,5 +27,8 @@ router.get('/users', getAllUsers);
 router.get('/stats', getStats);
 router.put('/users/:id/verify', verifyUser);
 router.put('/users/:id/status', updateUserStatus);
+router.get('/connections', getConnections);
+router.put('/connections/:id/approve', approveConnection);
+router.put('/connections/:id/reject', rejectConnection);
 
 module.exports = router;
